@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reproductor - AnimeStream</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0d0f12;
+      color: #f3f4f6;
+      padding: 16px;
+    }
+
+    .contenedor {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .barra-superior {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .enlace-nav {
+      color: #ff3b30;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .enlace-nav:hover {
+      text-decoration: underline;
+    }
+
+    .encabezado-cap {
+      margin-bottom: 14px;
+    }
+
+    .subtitulo-anime {
+      font-size: 0.85rem;
+      color: #38bdf8;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+
+    .titulo-cap {
+      font-size: 1.35rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    /* Contenedor del reproductor responsive 16:9 */
+    .caja-video {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background-color: #161920;
+      border: 1px solid #262b36;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .caja-video iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .aviso-sin-video {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      color: #9ca3af;
+      font-size: 0.92rem;
+      gap: 6px;
+    }
+
+    /* Acciones: descarga y navegación entre capítulos */
+    .acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .grupo-nav {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #262b36;
+      background-color: #161920;
+      color: #f3f4f6;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
+    }
+
+    .btn:hover:not(.deshabilitado) {
+      border-color: #ff3b30;
+    }
+
+    .btn-descarga {
+      background-color: #ff3b30;
+      border-color: #ff3b30;
+      color: #ffffff;
+    }
+
+    .btn-descarga:hover:not(.deshabilitado) {
+      opacity: 0.9;
+    }
+
+    .btn.deshabilitado {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* Espacio opcional para publicidad */
+    .banner-slot {
+      background-color: #161920;
+      border: 1px dashed #2d3444;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="contenedor">
+
+    <div class="barra-superior">
+      <a id="link-volver-anime" href="index.html" class="enlace-nav">← Volver al anime</a>
+      <a href="index.html" class="enlace-nav">🏠 Home</a>
+    </div>
+
+    <div class="encabezado-cap">
+      <p id="subtitulo-anime" class="subtitulo-anime">Cargando...</p>
+      <h1 id="titulo-cap" class="titulo-cap">Cargando capítulo...</h1>
+    </div>
+
+    <div class="caja-video">
+      <iframe
+        id="reproductor"
+        src=""
+        allow="autoplay; fullscreen; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+      <div id="aviso-sin-video" class="aviso-sin-video">
+        <strong>Enlace de reproducción pendiente</strong>
+        <span>Aún no se ha agregado el <code>embed</code> para este episodio.</span>
+      </div>
+    </div>
+
+    <div class="acciones">
+      <a
+        id="btn-descarga"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-descarga"
+      >
+        ⬇ Descargar
+      </a>
+
+      <div class="grupo-nav">
+        <a id="btn-anterior" href="#" class="btn">← Anterior</a>
+        <a id="btn-siguiente" href="#" class="btn">Siguiente →</a>
+      </div>
+    </div>
+
+    <div class="banner-slot">
+      Espacio reservado para banner / publicidad
+    </div>
+
+  </div>
+
+  <script>
+    const catalogoEpisodios = {
+      evangelion: {
+        tituloAnime: "Neon Genesis Evangelion",
+        volverUrl: "evangelion.html",
+        volverTexto: "← Volver a episodios de Evangelion",
+        temporadas: {
+          1: {
+            nombre: "Temporada 1",
+            episodios: [
+              { numero: 1, titulo: "El ataque de los Ángeles", embed: "https://filehost.net/e/g7reSRLgsAix", descarga: "https://www.mediafire.com/file/2ejt9mbgd9imsk9/Evan1.mp4/file" },
+              { numero: 2, titulo: "El techo, lo desconocido", embed: "https://filehost.net/e/8I2eJJECCvw3", descarga: "https://www.mediafire.com/file/dgof6spid628931/Evan2.mp4/file" },
+              { numero: 3, titulo: "El teléfono que no sonaba", embed: "https://filehost.net/e/lExIXVMBGowF", descarga: "https://www.mediafire.com/file/iskt6rtnhnduv1o/Evan3.mp4/file" },
+              { numero: 4, titulo: "Lluvia, después de huir", embed: "https://filehost.net/e/LvihXhbMo7G7", descarga: "https://www.mediafire.com/file/fvcv5z0y6y8yfva/Evan4.mp4/file" },
+              { numero: 5, titulo: "Rei, más allá del corazón", embed: "https://filehost.net/e/Gjqz3U1emLlX", descarga: "https://www.mediafire.com/file/irqzjk3cxec9nf4/Evan5.mp4/file" },
+              { numero: 6, titulo: "Batalla decisiva en Tokio-3", embed: "https://filehost.net/e/vw3HRhH6VFA8", descarga: "https://www.mediafire.com/file/7ar3qsmlr0utbn3/Evan6.mp4/file" },
+              { numero: 7, titulo: "Lo que crea un ser humano", embed: "https://filehost.net/e/T1pFypo6AsHg", descarga: "https://www.mediafire.com/file/wkvc12q1urb98g5/Evan7.mp4/file" },
+              { numero: 8, titulo: "Asuka llega a Japón", embed: "https://filehost.net/e/7J9p0Bkstw9D", descarga: "https://www.mediafire.com/file/4m12e6y30vq2qsi/Evan8.mp4/file" },
+              { numero: 9, titulo: "Un instante, un corazón", embed: "https://filehost.net/e/TQ6t7HXX3ArE", descarga: "https://www.mediafire.com/file/oonctzt7mwgvlf7/Evan9.mp4/file" },
+              { numero: 10, titulo: "El buceador de magma", embed: "https://filehost.net/e/Sy0NjBnFlmYV", descarga: "https://www.mediafire.com/file/lu6mh1kud0msm4m/Evan10.mp4/file" },
+              { numero: 11, titulo: "En la oscuridad inmóvil", embed: "https://filehost.net/e/6HE0nKvSkYaY", descarga: "https://www.mediafire.com/file/pj2im9mzohobc8o/Evan11.mp4/file" },
+              { numero: 12, titulo: "El valor de un milagro", embed: "https://filehost.net/e/4BCZiv2fCRic", descarga: "https://www.mediafire.com/file/gwtjfivbbfgf8ss/Evan12.mp4/file" },
+              { numero: 13, titulo: "Invasión Lilliput", embed: "https://filehost.net/e/HHOtQTLiRtsr", descarga: "https://www.mediafire.com/file/b33ed4cjyyq7tf0/Evan13.mp4/file" },
+              { numero: 14, titulo: "Seele, el lugar del alma", embed: "https://filehost.net/e/pf1Bvnxo1lXQ", descarga: "https://www.mediafire.com/file/32tkxhkkkdffuqa/Evan14.mp4/file" },
+              { numero: 15, titulo: "Mentiras y silencio", embed: "https://filehost.net/e/LkdZtF04NpPg", descarga: "https://www.mediafire.com/file/5phnn5lxidl1k7n/Evan15.mp4/file" },
+              { numero: 16, titulo: "La enfermedad mortal, y luego...", embed: "https://filehost.net/e/7jbZbdWkudET", descarga: "https://www.mediafire.com/file/xcnqx9y7ko8tv1n/Evan16.mp4/file" },
+              { numero: 17, titulo: "El cuarto en el que no estaba", embed: "https://filehost.net/e/rBQ3YDTQ13oX", descarga: "https://www.mediafire.com/file/zc8uzjcioe6kd3t/Evan17.mp4/file" },
+              { numero: 18, titulo: "La selección de la vida", embed: "https://filehost.net/e/l3Z9Sbs9OUax", descarga: "https://www.mediafire.com/file/wnds4fpuevvfe3z/Evan18.mp4/file" },
+              { numero: 19, titulo: "La batalla de un hombre", embed: "https://filehost.net/e/LIXRyoi94RmP", descarga: "https://www.mediafire.com/file/pxoeubvmfwujsqv/Evan19.mp4/file" },
+              { numero: 20, titulo: "De la forma del corazón, de la forma del humano", embed: "https://filehost.net/e/xEiFp0Tq3bQU", descarga: "https://www.mediafire.com/file/3otc82i22phtinl/Evan20.mp4/file" },
+              { numero: 21, titulo: "Nerv, el nacimiento", embed: "https://filehost.net/e/1OEmRc3Ig4a3", descarga: "https://www.mediafire.com/file/u9gcl49cjg69ev8/Evan21.mp4/file" },
+              { numero: 22, titulo: "Sé tú misma", embed: "https://filehost.net/e/bGQY916OiMkK", descarga: "https://www.mediafire.com/file/d74e4kcyu45hvs9/Evan22.mp4/file" },
+              { numero: 23, titulo: "Lágrimas", embed: "https://filehost.net/e/65vX1NmGATFM", descarga: "https://www.mediafire.com/file/oqkj78i0058igc6/Evan23.mp4/file" },
+              { numero: 24, titulo: "El último mensajero", embed: "https://filehost.net/e/yRLuS9yybGJx", descarga: "https://www.mediafire.com/file/5jg24uydo0gr0qo/Evan24.mp4/file" },
+              { numero: 25, titulo: "Un mundo que se acaba", embed: "https://filehost.net/e/p1MNrWEGRkgV", descarga: "https://www.mediafire.com/file/34c0qa5ozjxkim2/Evan25.mp4/file" },
+              { numero: 26, titulo: "La bestia que gritó 'yo' en el centro del mundo", embed: "https://filehost.net/e/fqap9cmUn6tr", descarga: "https://www.mediafire.com/file/vl3mrtuanmmghc9/Evan26.mp4/file" }
+            ]
+          }
+        }
+      },
+
+      dxd: {
+        tituloAnime: "High School DxD",
+        volverUrl: "highschooldxd.html",
+        volverTexto: "← Volver a episodios de High School DxD",
+        temporadas: {
+          1: {
+            nombre: "Temporada 1",
+            episodios: [
+              { numero: 1, titulo: "¡Tengo una novia!", embed: "https://filehost.net/e/MEIu9p1IN7jA", descarga: "https://filehost.net/v/MEIu9p1IN7jA" },
+              { numero: 2, titulo: "¡Dejé de ser humano!", embed: "https://filehost.net/e/FG8jJZMLr4P4", descarga: "https://filehost.net/v/FG8jJZMLr4P4" },
+              { numero: 3, titulo: "¡Hice un nuevo amigo!", embed: "https://filehost.net/e/hP70SOmeNs0p", descarga: "https://filehost.net/v/hP70SOmeNs0p" },
+              { numero: 4, titulo: "¡Voy a rescatar a mi novia!", embed: "https://filehost.net/e/nfbOz2wFzjZH", descarga: "https://filehost.net/v/nfbOz2wFzjZH" },
+              { numero: 5, titulo: "¡Derroté a mi exnovia!", embed: "https://filehost.net/e/FTLnv5F79Rv5", descarga: "https://filehost.net/v/FTLnv5F79Rv5" },
+              { numero: 6, titulo: "¡A trabajar, muchachos!", embed: "https://filehost.net/e/lvwCR5VWGAvL", descarga: "https://filehost.net/v/lvwCR5VWGAvL" },
+              { numero: 7, titulo: "¡Voy a conseguir un familiar!", embed: "https://filehost.net/e/sVNUvbPM2kJe", descarga: "https://filehost.net/v/sVNUvbPM2kJe" },
+              { numero: 8, titulo: "¡Comienza el entrenamiento!", embed: "https://filehost.net/e/GcOTSllXQkxh", descarga: "https://filehost.net/v/GcOTSllXQkxh" },
+              { numero: 9, titulo: "¡Mi entrenamiento ha comenzado!", embed: "https://filehost.net/e/DBJuumSFAwc7", descarga: "https://filehost.net/v/DBJuumSFAwc7" },
+              { numero: 10, titulo: "¡Comienza el duelo!", embed: "https://filehost.net/e/GWIDi3PJ9bLt", descarga: "https://filehost.net/v/GWIDi3PJ9bLt" },
+              { numero: 11, titulo: "¡Comienza el ataque del fénix!", embed: "https://filehost.net/e/8nCTLKuEFHcj", descarga: "https://filehost.net/v/8nCTLKuEFHcj" },
+              { numero: 12, titulo: "¡Cumpliré mi promesa!", embed: "https://filehost.net/e/jO7sXbO0sNOK", descarga: "https://filehost.net/v/jO7sXbO0sNOK" }
+            ]
+          },
+          2: {
+            nombre: "Temporada 2 (New)",
+            episodios: [
+              { numero: 1, titulo: "¡Una nueva amenaza se acerca!", embed: "https://filehost.net/e/OQrJPPBlQtoo", descarga: "https://filehost.net/v/OQrJPPBlQtoo" },
+              { numero: 2, titulo: "¡La santa espada sagrada!", embed: "https://filehost.net/e/IZ7usiXFWPJo", descarga: "https://filehost.net/v/IZ7usiXFWPJo" },
+              { numero: 3, titulo: "¡Destruiré la espada sagrada!", embed: "https://filehost.net/e/7D9Gvu3AfOSg", descarga: "https://filehost.net/v/7D9Gvu3AfOSg" },
+              { numero: 4, titulo: "¡Un enemigo fuerte aparece!", embed: "https://filehost.net/e/cG1Ng3IkMQlK", descarga: "https://filehost.net/v/cG1Ng3IkMQlK" },
+              { numero: 5, titulo: "¡Decisión en la noche de luna llena!", embed: "https://filehost.net/e/rgMg4l9PjuVP", descarga: "https://filehost.net/v/rgMg4l9PjuVP" },
+              { numero: 6, titulo: "¡A por los exorcistas!", embed: "https://filehost.net/e/oMKkwIxRvkNf", descarga: "https://filehost.net/v/oMKkwIxRvkNf" },
+              { numero: 7, titulo: "¡La verdad sobre el exorcista!", embed: "https://filehost.net/e/kWNr63k1Vsc8", descarga: "https://filehost.net/v/kWNr63k1Vsc8" },
+              { numero: 8, titulo: "¡La invasión de los ángeles caídos!", embed: "https://filehost.net/e/sbniOozWG0s4", descarga: "https://filehost.net/v/sbniOozWG0s4" },
+              { numero: 9, titulo: "¡La batalla de los tres bandos!", embed: "https://filehost.net/e/F64SWT2QDNv2", descarga: "https://filehost.net/v/F64SWT2QDNv2" },
+              { numero: 10, titulo: "¡El despertar del dragón celestial!", embed: "https://filehost.net/e/Xoeinqx8nFPd", descarga: "https://filehost.net/v/Xoeinqx8nFPd" },
+              { numero: 11, titulo: "¡Por el futuro de todos!", embed: "https://filehost.net/e/otr0NAGC0E7m", descarga: "https://filehost.net/v/otr0NAGC0E7m" },
+              { numero: 12, titulo: "¡El último enfrentamiento!", embed: "https://filehost.net/e/Pcs0Y6b0G3fj", descarga: "https://filehost.net/v/Pcs0Y6b0G3fj" }
+            ]
+          },
+          3: {
+            nombre: "Temporada 3 (BorN)",
+            episodios: [
+              { numero: 1, titulo: "¡Un nuevo semestre comienza!", embed: "https://filehost.net/e/1cuOaehJBkSN", descarga: "https://filehost.net/v/1cuOaehJBkSN" },
+              { numero: 2, titulo: "¡La batalla de los jóvenes demonios!", embed: "https://filehost.net/e/aIhElWBETRjT", descarga: "https://filehost.net/v/aIhElWBETRjT" },
+              { numero: 3, titulo: "¡Un encuentro inesperado en el bosque!", embed: "https://filehost.net/e/5ZvFByv1Rh5S", descarga: "https://filehost.net/v/5ZvFByv1Rh5S" },
+              { numero: 4, titulo: "¡El secreto de los valkirios!", embed: "https://filehost.net/e/ZkbBi3PFzLtM", descarga: "https://filehost.net/v/ZkbBi3PFzLtM" },
+              { numero: 5, titulo: "¡El regreso del caos!", embed: "https://filehost.net/e/dSuhUsnXtDNq", descarga: "https://filehost.net/v/dSuhUsnXtDNq" },
+              { numero: 6, titulo: "¡Lucha hasta el límite!", embed: "https://filehost.net/e/7QsaPLtKROpf", descarga: "https://filehost.net/v/7QsaPLtKROpf" },
+              { numero: 7, titulo: "¡La verdad detrás de la traición!", embed: "https://filehost.net/e/Hx6pGXPiCLvs", descarga: "https://filehost.net/v/Hx6pGXPiCLvs" },
+              { numero: 8, titulo: "¡Un nuevo poder despierta!", embed: "https://filehost.net/e/sTMvWON0TZVZ", descarga: "https://filehost.net/v/sTMvWON0TZVZ" },
+              { numero: 9, titulo: "¡El asalto al inframundo!", embed: "https://filehost.net/e/j16Icee9mknM", descarga: "https://filehost.net/v/j16Icee9mknM" },
+              { numero: 10, titulo: "¡El choque de los dragones!", embed: "https://filehost.net/e/3O3k6uTYeiyj", descarga: "https://filehost.net/v/3O3k6uTYeiyj" },
+              { numero: 11, titulo: "¡La última esperanza de Gremory!", embed: "https://filehost.net/e/wd86OTzxVp1O", descarga: "https://filehost.net/v/wd86OTzxVp1O" },
+              { numero: 12, titulo: "¡El nacimiento de un nuevo héroe!", embed: "https://filehost.net/e/qx8GeKk7dy5I", descarga: "https://filehost.net/v/qx8GeKk7dy5I" }
+            ]
+          },
+          4: {
+            nombre: "Temporada 4 (Hero)",
+            episodios: [
+              { numero: 1, titulo: "¡El despertar de un nuevo poder!", embed: "https://filehost.net/e/EaN3ICyfXJTT", descarga: "https://filehost.net/v/EaN3ICyfXJTT" },
+              { numero: 2, titulo: "¡Una alianza inesperada!", embed: "https://filehost.net/e/a9b9midBs5B3", descarga: "https://filehost.net/v/a9b9midBs5B3" },
+              { numero: 3, titulo: "¡El campo de batalla en Kioto!", embed: "https://filehost.net/e/6ho9cQd0MJrf", descarga: "https://filehost.net/v/6ho9cQd0MJrf" },
+              { numero: 4, titulo: "¡El ataque del Héroe!", embed: "https://filehost.net/e/3Fi0IeGlWxjj", descarga: "https://filehost.net/v/3Fi0IeGlWxjj" },
+              { numero: 5, titulo: "¡El orgullo del emperador dragón!", embed: "https://filehost.net/e/0WZZaWk4jQeI", descarga: "https://filehost.net/v/0WZZaWk4jQeI" },
+              { numero: 6, titulo: "¡Una batalla sin tregua!", embed: "https://filehost.net/e/qiiDdnXNBO2I", descarga: "https://filehost.net/v/qiiDdnXNBO2I" },
+              { numero: 7, titulo: "¡La decisión de Rias!", embed: "https://filehost.net/e/0kAam90PKf2G", descarga: "https://filehost.net/v/0kAam90PKf2G" },
+              { numero: 8, titulo: "¡Un vínculo inquebrantable!", embed: "https://filehost.net/e/DaFM2BGIOoNo", descarga: "https://filehost.net/v/DaFM2BGIOoNo" },
+              { numero: 9, titulo: "¡El clímax de la guerra!", embed: "https://filehost.net/e/J7jaMwcITzvM", descarga: "https://filehost.net/v/J7jaMwcITzvM" },
+              { numero: 10, titulo: "¡El rugido del alma!", embed: "https://filehost.net/e/Pcpv6KD7ZDBZ", descarga: "https://filehost.net/v/Pcpv6KD7ZDBZ" },
+              { numero: 11, titulo: "¡Hacia el amanecer!", embed: "https://filehost.net/e/lSdivgl5cJ7Y", descarga: "https://filehost.net/v/lSdivgl5cJ7Y" },
+              { numero: 12, titulo: "¡Por nuestra familia!", embed: "https://filehost.net/e/usoErojIeqh3", descarga: "https://filehost.net/v/usoErojIeqh3"}
+            ]
+          }
+        }
+      },
+
+      frieren: {
+        tituloAnime: "Sousou no Frieren",
+        volverUrl: "frieren.html",
+        volverTexto: "← Volver a episodios de Sousou no Frieren",
+        temporadas: {
+          1: {
+            nombre: "Temporada 1",
+            episodios: [
+              { numero: 1, titulo: "El final de la aventura", embed: "https://filehost.net/e/EwRyqND8e2KY", descarga: "https://www.mediafire.com/file/6zdrixjoh2jr0aw/1.mp4/file" },
+              { numero: 2, titulo: "No fue más que una despedida", embed: "https://filehost.net/e/5qpylZd7UvHn", descarga: "https://www.mediafire.com/file/bmzfh68fo30j6w9/2.mp4/file" },
+              { numero: 3, titulo: "Magia para matar", embed: "https://filehost.net/e/iM74LYA6CnhH", descarga: "https://www.mediafire.com/file/y6ls5ycnt8a4y4e/3.mp4/file" },
+              { numero: 4, titulo: "El lugar al que van las almas", embed: "https://filehost.net/e/41gOWqqqowfn", descarga: "https://www.mediafire.com/file/4to696w4rlk4uv3/4.mp4/file" },
+              { numero: 5, titulo: "Fantasmas de los muertos", embed: "https://filehost.net/e/DYqKI2BrFt8p", descarga: "https://www.mediafire.com/file/45d9br9qu68pepw/5.mp4/file" },
+              { numero: 6, titulo: "El héroe del pueblo", embed: "https://filehost.net/e/ZQtRU1eVdP72", descarga: "https://www.mediafire.com/file/vh8e05fab1pga9b/6.mp4/file" },
+              { numero: 7, titulo: "Como un cuento", embed: "https://filehost.net/e/FlASKJuJp3lj", descarga: "https://www.mediafire.com/file/7ksf0ofsnwmqqxv/7.mp4/file" },
+              { numero: 8, titulo: "Frieren la Asesina", embed: "https://filehost.net/e/WXQELgL7mVGb", descarga: "https://www.mediafire.com/file/lc36j0ub6sg0wzo/8.mp4/file" },
+              { numero: 9, titulo: "Aura la Guillotina", embed: "https://filehost.net/e/hSA9cc5eUapM", descarga: "https://www.mediafire.com/file/k441b5qg7jl7n9i/9.mp4/file" },
+              { numero: 10, titulo: "Un ser poderoso", embed: "https://filehost.net/e/21mu5Pgp7qz1", descarga: "https://www.mediafire.com/file/2yr9ug0c1n3podb/10.mp4/file" },
+              { numero: 11, titulo: "Invierno en los Reinos del Norte", embed: "https://filehost.net/e/6YtNsajefC4U", descarga: "https://www.mediafire.com/file/ioxpve1g09omxpd/11.mp4/file" },
+              { numero: 12, titulo: "Un auténtico héroe", embed: "https://filehost.net/e/8DAAMl5XJYl2", descarga: "https://www.mediafire.com/file/xmw8da6r0y9lu7h/12.mp4/file" },
+              { numero: 13, titulo: "La aversión de su misma especie", embed: "https://filehost.net/e/HLEsrXxhNFZ7", descarga: "https://www.mediafire.com/file/bsy0l1nymcg3dmz/13.mp4/file" },
+              { numero: 14, titulo: "El privilegio de la juventud", embed: "https://filehost.net/e/GFSwXfCbm1js", descarga: "https://www.mediafire.com/file/y3z4950uoaigeu1/14.mp4/file" },
+              { numero: 15, titulo: "Huele a malicia", embed: "https://filehost.net/e/pXZTCbD1vtY1", descarga: "https://www.mediafire.com/file/uxbs5303ij6boym/15.mp4/file" },
+              { numero: 16, titulo: "Amigos de toda la vida", embed: "https://filehost.net/e/JJB6ZvINouMc", descarga: "https://www.mediafire.com/file/utxv1jrd219qz0l/16.mp4/file" },
+              { numero: 17, titulo: "Que le vaya bien", embed: "https://filehost.net/e/w3Fa0ZGJAWAz", descarga: "https://www.mediafire.com/file/7dqsesbg5v9g1ig/17.mp4/file" },
+              { numero: 18, titulo: "Examen de mago de primera clase", embed: "https://filehost.net/e/8mqfg6ZVHha7", descarga: "https://www.mediafire.com/file/gu4epi8ojh4qgjh/18.mp4/file" },
+              { numero: 19, titulo: "Planes elaborados", embed: "https://filehost.net/e/ryTX6kOxZ5K1", descarga: "https://www.mediafire.com/file/v58bsk29g9dcb7l/19.mp4/file" },
+              { numero: 20, titulo: "Un mago necesario", embed: "https://filehost.net/e/xtKuB53M3ezY", descarga: "https://www.mediafire.com/file/22lqb84w11spv1p/20.mp4/file" },
+              { numero: 21, titulo: "El mundo de la magia", embed: "https://filehost.net/e/MTGlmJzuIkIe", descarga: "https://www.mediafire.com/file/3435cgy7zlbfel0/21.mp4/file" },
+              { numero: 22, titulo: "Futuros enemigos", embed: "https://filehost.net/e/zulWGI7zbEHs", descarga: "https://www.mediafire.com/file/3idrvazbfqd7hnm/22.mp4/file" },
+              { numero: 23, titulo: "Conquistar el laberinto", embed: "https://filehost.net/e/X48bWzQweD7p", descarga: "https://www.mediafire.com/file/57frbbck5xf0p4a/23.mp4/file" },
+              { numero: 24, titulo: "Réplicas perfectas", embed: "https://filehost.net/e/ckuf7w3Vcshu", descarga: "https://www.mediafire.com/file/x7zst6ixz05jrt3/24.mp4/file" },
+              { numero: 25, titulo: "Una brecha fatal", embed: "https://filehost.net/e/E89Z9EbWgReB", descarga: "https://www.mediafire.com/file/rny4tma5qzkfstd/25.mp4/file" },
+              { numero: 26, titulo: "La cima de la magia", embed: "https://filehost.net/e/GaX5DhuBsfyz", descarga: "https://www.mediafire.com/file/ff3y1dpoicbs3e0/26.mp4/file" },
+              { numero: 27, titulo: "Un vistazo a un tiempo más allá", embed: "https://filehost.net/e/aLPYlZrTlM69", descarga: "https://www.mediafire.com/file/da5iouxtr4563qg/27.mp4/file" },
+              { numero: 28, titulo: "Sería vergonzoso volver a vernos", embed: "https://filehost.net/e/IX8L6jM9RYt7", descarga: "https://www.mediafire.com/file/vl1bp4u062u83lx/28.mp4/file" }
+            ]
+          },
+          2: {
+            nombre: "Temporada 2",
+            episodios: [
+              { numero: 1, titulo: "Episodio 1", embed: "https://filehost.net/e/XhUj85AsrOXC", descarga: "https://www.mediafire.com/file/6pg850bi1u0h2fd/1.mp4/file" },
+              { numero: 2, titulo: "Episodio 2", embed: "https://filehost.net/e/dI6Sfw4BO0kE", descarga: "https://www.mediafire.com/file/nutspi9mx4l7743/2.mp4/file" },
+              { numero: 3, titulo: "Episodio 3", embed: "https://filehost.net/e/wA02SiBKpsVg", descarga: "https://www.mediafire.com/file/s1ykj9aqqhofsx8/3.mp4/file" },
+              { numero: 4, titulo: "Episodio 4", embed: "https://filehost.net/e/iaE4wovU3aPq", descarga: "https://www.mediafire.com/file/r2u6vlur3pjhy9p/4.mp4/file" },
+              { numero: 5, titulo: "Episodio 5", embed: "https://filehost.net/e/GbUx1nXtOjJh", descarga: "https://www.mediafire.com/file/l3ytzkf09f5xk7w/5.mp4/file" },
+              { numero: 6, titulo: "Episodio 6", embed: "https://filehost.net/e/orebaV5oAVYO", descarga: "https://www.mediafire.com/file/1i41umsjslsexyy/6.mp4/file" },
+              { numero: 7, titulo: "Episodio 7", embed: "https://filehost.net/e/OUbdmfF9Auea", descarga: "https://www.mediafire.com/file/np4zb3cu5ia2hp5/7.mp4/file" },
+              { numero: 8, titulo: "Episodio 8", embed: "https://filehost.net/e/dY5UFOMOFY9A", descarga: "https://www.mediafire.com/file/wolf6lv0n8u6ot4/8.mp4/file" },
+              { numero: 9, titulo: "Episodio 9", embed: "https://filehost.net/e/n8E9joX8yk7q", descarga: "https://www.mediafire.com/file/wlsjdi0w1kxrbfn/9.mp4/file" },
+              { numero: 10, titulo: "Episodio 10", embed: "https://filehost.net/e/c2EAkMPCPa8b", descarga: "https://www.mediafire.com/file/veq8h4ubepk4r1l/10.mp4/file" }
+            ]
+          }
+
+        }
+      }
+    };
+
+    function construirUrlCapitulo(animeKey, tempNum, capNum) {
+      return `capitulo.html?anime=${encodeURIComponent(animeKey)}&temp=${encodeURIComponent(tempNum)}&cap=${encodeURIComponent(capNum)}`;
+    }
+
+    function cargarCapitulo() {
+      const params = new URLSearchParams(window.location.search);
+      const animeKey = (params.get("anime") || "evangelion").toLowerCase();
+      const tempNum = parseInt(params.get("temp") || "1", 10);
+      const capNum = parseInt(params.get("cap") || "1", 10);
+
+      const animeData = catalogoEpisodios[animeKey];
+
+      const linkVolver = document.getElementById("link-volver-anime");
+      const subtituloEl = document.getElementById("subtitulo-anime");
+      const tituloEl = document.getElementById("titulo-cap");
+      const iframeEl = document.getElementById("reproductor");
+      const avisoEl = document.getElementById("aviso-sin-video");
+      const btnDescarga = document.getElementById("btn-descarga");
+      const btnAnterior = document.getElementById("btn-anterior");
+      const btnSiguiente = document.getElementById("btn-siguiente");
+
+      if (!animeData) {
+        linkVolver.href = "index.html";
+        linkVolver.textContent = "← Volver al Home";
+        subtituloEl.textContent = "Catálogo";
+        tituloEl.textContent = "Anime no encontrado";
+        iframeEl.src = "";
+        avisoEl.style.display = "flex";
+        btnDescarga.classList.add("deshabilitado");
+        btnAnterior.classList.add("deshabilitado");
+        btnSiguiente.classList.add("deshabilitado");
+        return;
+      }
+
+      linkVolver.href = animeData.volverUrl || "index.html";
+      linkVolver.textContent = animeData.volverTexto || `← Volver a ${animeData.tituloAnime}`;
+
+      const tempData = animeData.temporadas[tempNum];
+      const nombreTemp = tempData ? tempData.nombre : `Temporada ${tempNum}`;
+      subtituloEl.textContent = `${animeData.tituloAnime} • ${nombreTemp}`;
+
+      const listaEps = tempData && Array.isArray(tempData.episodios) ? tempData.episodios : [];
+      const epEncontrado = listaEps.find(item => item.numero === capNum);
+
+      const tituloCap = epEncontrado && epEncontrado.titulo
+        ? `Ep. ${capNum} - ${epEncontrado.titulo}`
+        : `Episodio ${capNum}`;
+
+      tituloEl.textContent = tituloCap;
+      document.title = `${tituloCap} | ${animeData.tituloAnime}`;
+
+      // Configurar reproductor iframe
+      const embedUrl = epEncontrado && epEncontrado.embed ? epEncontrado.embed.trim() : "";
+      if (embedUrl) {
+        iframeEl.src = embedUrl;
+        avisoEl.style.display = "none";
+      } else {
+        iframeEl.src = "";
+        avisoEl.style.display = "flex";
+      }
+
+      // Configurar enlace de descarga
+      const descargaUrl = epEncontrado && epEncontrado.descarga ? epEncontrado.descarga.trim() : "";
+      if (descargaUrl && descargaUrl !== "#") {
+        btnDescarga.href = descargaUrl;
+        btnDescarga.classList.remove("deshabilitado");
+      } else {
+        btnDescarga.href = "#";
+        btnDescarga.classList.add("deshabilitado");
+      }
+
+      // Configurar botones Anterior / Siguiente
+      if (capNum > 1) {
+        btnAnterior.href = construirUrlCapitulo(animeKey, tempNum, capNum - 1);
+        btnAnterior.classList.remove("deshabilitado");
+      } else {
+        btnAnterior.href = "#";
+        btnAnterior.classList.add("deshabilitado");
+      }
+
+      const indiceActual = listaEps.findIndex(item => item.numero === capNum);
+      const haySiguienteEnLista = indiceActual !== -1 && indiceActual < listaEps.length - 1;
+      const haySiguientePorNumero = listaEps.some(item => item.numero === capNum + 1);
+
+      if (haySiguienteEnLista || haySiguientePorNumero) {
+        btnSiguiente.href = construirUrlCapitulo(animeKey, tempNum, capNum + 1);
+        btnSiguiente.classList.remove("deshabilitado");
+      } else {
+        btnSiguiente.href = "#";
+        btnSiguiente.classList.add("deshabilitado");
+      }
+    }
+
+    cargarCapitulo();
+  </script>
+
+</body>
+</html>

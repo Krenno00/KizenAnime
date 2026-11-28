@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Genesis Evangelion - Selección de Temporada</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0d0f12;
+      color: #f3f4f6;
+      padding: 18px;
+      line-height: 1.45;
+    }
+
+    .contenedor {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .volver {
+      display: inline-block;
+      color: #ff3b30;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    /* Cabecera de la serie */
+    .ficha-serie {
+      background-color: #161920;
+      border: 1px solid #262b36;
+      border-left: 4px solid #ff3b30;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .etiqueta {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #ff6b6b;
+      background-color: rgba(255, 59, 48, 0.12);
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .ficha-serie h1 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .ficha-serie p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    /* Selección de temporada */
+    .seccion-titulo {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      color: #e5e7eb;
+    }
+
+    .tarjeta-temporada {
+      background-color: #161920;
+      border: 1px solid #2b313e;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+
+    .tarjeta-temporada.activa {
+      border-color: #ff3b30;
+      background-color: #1c1619;
+    }
+
+    .temp-info h2 {
+      font-size: 1.05rem;
+      color: #ffffff;
+    }
+
+    .temp-info span {
+      font-size: 0.82rem;
+      color: #9ca3af;
+    }
+
+    .badge-estado {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #ff3b30;
+    }
+
+    /* Lista de capítulos */
+    .lista-capitulos {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lista-capitulos.visible {
+      display: flex;
+    }
+
+    .item-cap {
+      background-color: #161920;
+      border: 1px solid #232834;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cap-texto strong {
+      display: block;
+      font-size: 0.92rem;
+      color: #f9fafb;
+    }
+
+    .cap-texto small {
+      font-size: 0.78rem;
+      color: #9ca3af;
+    }
+
+    .btn-ver {
+      background-color: #ff3b30;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="contenedor">
+    <a href="index.html" class="volver">← Volver al catálogo</a>
+
+    <section class="ficha-serie">
+      <span class="etiqueta">Serie Completa • 1 Temporada</span>
+      <h1>Neon Genesis Evangelion</h1>
+      <p>
+        En un Tokio-3 amenazado por misteriosos seres llamados Ángeles, Shinji Ikari es convocado
+        para pilotar el EVA-01 mientras la humanidad lucha por sobrevivir.
+      </p>
+    </section>
+
+    <h2 class="seccion-titulo">Selecciona la temporada</h2>
+
+    <!-- Única temporada: al tocarla muestra/oculta los capítulos -->
+    <div class="tarjeta-temporada activa" id="btn-temporada">
+      <div class="temp-info">
+        <h2>Temporada 1</h2>
+        <span id="contador-caps">26 episodios disponibles en la lista</span>
+      </div>
+      <span class="badge-estado" id="indicador-temp">Ocultar ▲</span>
+    </div>
+
+    <!-- Aquí JavaScript genera los 26 capítulos -->
+    <div class="lista-capitulos visible" id="lista-capitulos"></div>
+  </div>
+
+  <script>
+    // Títulos oficiales de los 26 episodios de Neon Genesis Evangelion
+    const episodiosEvangelion = [
+      "El ataque de los Ángeles",
+      "La bestia",
+      "Un teléfono que no suena",
+      "Lluvia, después de huir",
+      "Rei, más allá de su corazón",
+      "Rei II",
+      "Lo que hace un humano",
+      "Asuka llega a Japón",
+      "Un instante, un corazón",
+      "Magma Diver",
+      "El día que Tokio-3 se detuvo",
+      "El valor de un milagro",
+      "Invasión de Lilliput",
+      "Seelle, el alma",
+      "Mentiras y silencio",
+      "Enfermedad mortal, y...",
+      "Cuarto cualificado",
+      "El destino es la elección",
+      "La pelea de un hombre",
+      "Dando forma a la nada",
+      "El nacimiento de Nerv",
+      "Al menos, ser humano",
+      "Lágrimas",
+      "El último componente",
+      "Un mundo que se acaba",
+      "La bestia que gritó 'amor' en el corazón del mundo"
+    ];
+
+    const btnTemporada = document.getElementById("btn-temporada");
+    const listaCapitulos = document.getElementById("lista-capitulos");
+    const indicadorTemp = document.getElementById("indicador-temp");
+
+    // Generar la lista de capítulos
+    episodiosEvangelion.forEach((nombreCap, idx) => {
+      const numero = idx + 1;
+      const fila = document.createElement("div");
+      fila.className = "item-cap";
+
+      // Enlace preparado para mandar el número de capítulo a tu reproductor
+      const urlReproductor = `capitulo.html?anime=evangelion&temp=1&cap=${numero}`;
+
+      fila.innerHTML = `
+        <div class="cap-texto">
+          <strong>Episodio ${numero}: ${nombreCap}</strong>
+          <small>Temporada 1 • Pendiente de enlazar video</small>
+        </div>
+        <a href="${urlReproductor}" class="btn-ver">Ver</a>
+      `;
+
+      listaCapitulos.appendChild(fila);
+    });
+
+    // Alternar mostrar/ocultar capítulos al tocar la temporada
+    btnTemporada.addEventListener("click", () => {
+      const estaVisible = listaCapitulos.classList.toggle("visible");
+      btnTemporada.classList.toggle("activa", estaVisible);
+      indicadorTemp.textContent = estaVisible ? "Ocultar ▲" : "Ver caps ▼";
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>High School DxD - Selección de Temporada</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0d0f12;
+      color: #f3f4f6;
+      padding: 18px;
+      line-height: 1.45;
+    }
+
+    .contenedor {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .volver {
+      display: inline-block;
+      color: #ff3b30;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    /* Cabecera de la serie */
+    .ficha-serie {
+      background-color: #161920;
+      border: 1px solid #262b36;
+      border-left: 4px solid #ff3b30;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .etiqueta {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #ff6b6b;
+      background-color: rgba(255, 59, 48, 0.12);
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .ficha-serie h1 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .ficha-serie p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .seccion-titulo {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #e5e7eb;
+    }
+
+    /* Acordeón de temporadas */
+    .bloque-temporada {
+      margin-bottom: 14px;
+    }
+
+    .tarjeta-temporada {
+      background-color: #161920;
+      border: 1px solid #2b313e;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .tarjeta-temporada.activa {
+      border-color: #ff3b30;
+      background-color: #1c1619;
+    }
+
+    .temp-info h2 {
+      font-size: 1.05rem;
+      color: #ffffff;
+      margin-bottom: 2px;
+    }
+
+    .temp-info span {
+      font-size: 0.82rem;
+      color: #9ca3af;
+    }
+
+    .badge-estado {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #ff3b30;
+      white-space: nowrap;
+    }
+
+    /* Lista de capítulos desplegable */
+    .lista-capitulos {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .lista-capitulos.visible {
+      display: flex;
+    }
+
+    .item-cap {
+      background-color: #161920;
+      border: 1px solid #232834;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cap-texto strong {
+      display: block;
+      font-size: 0.92rem;
+      color: #f9fafb;
+    }
+
+    .cap-texto small {
+      font-size: 0.78rem;
+      color: #9ca3af;
+    }
+
+    .btn-ver {
+      background-color: #ff3b30;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="contenedor">
+    <a href="index.html" class="volver">← Volver al catálogo</a>
+
+    <section class="ficha-serie">
+      <span class="etiqueta">Acción • Ecchi • Aventura • 4 Temporadas</span>
+      <h1>High School DxD</h1>
+      <p>
+        Issei Hyoudou es un estudiante de secundaria pervertido y sin suerte en el amor que es asesinado en su primera cita, pero reencarna como demonio bajo el servicio de Rias Gremory.
+      </p>
+    </section>
+
+    <h2 class="seccion-titulo">Selecciona la temporada</h2>
+
+    <div id="contenedor-temporadas"></div>
+  </div>
+
+  <script>
+    const temporadasDxD = [
+      {
+        numero: 1,
+        nombre: "Temporada 1",
+        abiertaPorDefecto: true,
+        episodios: [
+          "¡Tengo una novia!",
+          "¡Dejé de ser humano!",
+          "¡Hice un nuevo amigo!",
+          "¡Voy a rescatar a mi novia!",
+          "¡Derroté a mi exnovia!",
+          "¡A trabajar, muchachos!",
+          "¡Voy a conseguir un familiar!",
+          "¡Comienza el entrenamiento!",
+          "¡Mi entrenamiento ha comenzado!",
+          "¡Comienza el duelo!",
+          "¡Comienza el ataque del fénix!",
+          "¡Cumpliré mi promesa!"
+        ]
+      },
+      {
+        numero: 2,
+        nombre: "Temporada 2 (New)",
+        abiertaPorDefecto: false,
+        episodios: [
+          "¡Una nueva amenaza se acerca!",
+          "¡La santa espada sagrada!",
+          "¡Destruiré la espada sagrada!",
+          "¡Un enemigo fuerte aparece!",
+          "¡Decisión en la noche de luna llena!",
+          "¡A por los exorcistas!",
+          "¡La verdad sobre el exorcista!",
+          "¡La invasión de los ángeles caídos!",
+          "¡La batalla de los tres bandos!",
+          "¡El despertar del dragón celestial!",
+          "¡Por el futuro de todos!",
+          "¡El último enfrentamiento!"
+        ]
+      },
+      {
+        numero: 3,
+        nombre: "Temporada 3 (BorN)",
+        abiertaPorDefecto: false,
+        episodios: [
+          "¡Un nuevo semestre comienza!",
+          "¡La batalla de los jóvenes demonios!",
+          "¡Un encuentro inesperado en el bosque!",
+          "¡El secreto de los valkirios!",
+          "¡El regreso del caos!",
+          "¡Lucha hasta el límite!",
+          "¡La verdad detrás de la traición!",
+          "¡Un nuevo poder despierta!",
+          "¡El asalto al inframundo!",
+          "¡El choque de los dragones!",
+          "¡La última esperanza de Gremory!",
+          "¡El nacimiento de un nuevo héroe!"
+        ]
+      },
+      {
+        numero: 4,
+        nombre: "Temporada 4 (Hero)",
+        abiertaPorDefecto: false,
+        episodios: [
+          "¡El despertar de un nuevo poder!",
+          "¡Una alianza inesperada!",
+          "¡El campo de batalla en Kioto!",
+          "¡El ataque del Héroe!",
+          "¡El orgullo del emperador dragón!",
+          "¡Una batalla sin tregua!",
+          "¡La decisión de Rias!",
+          "¡Un vínculo inquebrantable!",
+          "¡El clímax de la guerra!",
+          "¡El rugido del alma!",
+          "¡Hacia el amanecer!",
+          "¡Por nuestra familia!",
+          "¡Un nuevo comienzo!"
+        ]
+      }
+    ];
+
+    const contenedorTemporadas = document.getElementById("contenedor-temporadas");
+
+    temporadasDxD.forEach((temp) => {
+      const bloque = document.createElement("div");
+      bloque.className = "bloque-temporada";
+
+      const tarjetaTemp = document.createElement("div");
+      tarjetaTemp.className = `tarjeta-temporada${temp.abiertaPorDefecto ? " activa" : ""}`;
+      tarjetaTemp.innerHTML = `
+        <div class="temp-info">
+          <h2>${temp.nombre}</h2>
+          <span>${temp.episodios.length} episodios disponibles en la lista</span>
+        </div>
+        <span class="badge-estado">${temp.abiertaPorDefecto ? "Ocultar ▲" : "Ver caps ▼"}</span>
+      `;
+
+      const listaCaps = document.createElement("div");
+      listaCaps.className = `lista-capitulos${temp.abiertaPorDefecto ? " visible" : ""}`;
+
+      temp.episodios.forEach((nombreCap, idx) => {
+        const capNum = idx + 1;
+        const fila = document.createElement("div");
+        fila.className = "item-cap";
+        const urlReproductor = `capitulo.html?anime=dxd&temp=${temp.numero}&cap=${capNum}`;
+
+        fila.innerHTML = `
+          <div class="cap-texto">
+            <strong>Episodio ${capNum}: ${nombreCap}</strong>
+            <small>${temp.nombre} • Pendiente de enlazar video</small>
+          </div>
+          <a href="${urlReproductor}" class="btn-ver">Ver</a>
+        `;
+
+        listaCaps.appendChild(fila);
+      });
+
+      tarjetaTemp.addEventListener("click", () => {
+        const estaVisible = listaCaps.classList.toggle("visible");
+        tarjetaTemp.classList.toggle("activa", estaVisible);
+        tarjetaTemp.querySelector(".badge-estado").textContent = estaVisible ? "Ocultar ▲" : "Ver caps ▼";
+      });
+
+      bloque.appendChild(tarjetaTemp);
+      bloque.appendChild(listaCaps);
+      contenedorTemporadas.appendChild(bloque);
+    });
+  </script>
+
+</body>
+</html>
